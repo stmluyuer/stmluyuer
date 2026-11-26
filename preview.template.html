@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>卡牌主页预览</title>
+<style>
+  :root { --bg:#ffffff; --fg:#1f2328; --muted:#59636e; --border:#d1d9e0; --link:#0969da; --page:#f6f8fa; }
+  body[data-theme="dark"] { --bg:#0d1117; --fg:#f0f6fc; --muted:#9198a1; --border:#3d444d; --link:#4493f8; --page:#010409; }
+  body { margin:0; background:var(--page); color:var(--fg);
+         font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif; }
+  .bar { position:sticky; top:0; z-index:1; display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center;
+         padding:10px 16px; background:var(--bg); border-bottom:1px solid var(--border); }
+  .bar b { color:var(--muted); font-weight:600; margin-right:4px; }
+  .bar button { font:inherit; padding:3px 10px; border:1px solid var(--border); border-radius:6px;
+                background:var(--bg); color:var(--fg); cursor:pointer; }
+  .bar button[aria-pressed="true"] { background:var(--link); border-color:var(--link); color:#fff; }
+  .note { max-width:880px; margin:16px auto 0; padding:0 16px; color:var(--muted); font-size:12px; }
+  .compare { max-width:1280px; margin:12px auto; padding:0 16px; }
+  .compare .row { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center; margin-bottom:8px; }
+  .compare .row span { width:72px; font-size:12px; color:var(--muted); }
+  .compare img { width:150px; }
+  .frame { max-width:1280px; margin:16px auto 48px; padding:0 16px; display:flex; gap:24px; align-items:flex-start; }
+  .side { width:296px; flex:none; }
+  .side img { width:100%; border-radius:50%; border:1px solid var(--border); }
+  .side b { display:block; margin-top:16px; font-size:24px; line-height:1.25; }
+  .side span { color:var(--muted); font-size:20px; font-weight:300; }
+  .frame article { flex:1; min-width:0; }
+  body[data-width="mobile"] .frame { max-width:375px; flex-direction:column; }
+  body[data-width="mobile"] .side { width:96px; }
+  .markdown-body { background:var(--bg); border:1px solid var(--border); border-radius:6px; padding:24px; word-wrap:break-word; }
+  .markdown-body h1 { font-size:2em; font-weight:600; margin:0 0 16px; padding-bottom:.3em; border-bottom:1px solid var(--border); }
+  .markdown-body p, .markdown-body blockquote, .markdown-body details { margin:0 0 16px; }
+  .markdown-body sub { font-size:75%; }
+  .markdown-body a { color:var(--link); }
+  .markdown-body img { max-width:100%; box-sizing:content-box; background:var(--bg); }
+  .markdown-body blockquote { padding:0 1em; color:var(--muted); border-left:.25em solid var(--border); }
+  .markdown-body hr { height:.25em; margin:24px 0; border:0; background:var(--border); }
+  .markdown-body summary { cursor:pointer; }
+</style>
+</head>
+<body data-theme="light" data-width="desktop">
+<div class="bar">
+  <span><b>GitHub 主题</b><button data-k="theme" data-v="light">浅色</button><button data-k="theme" data-v="dark">深色</button></span>
+  <span><b>宽度</b><button data-k="width" data-v="desktop">桌面</button><button data-k="width" data-v="mobile">手机</button></span>
+</div>
+<p class="note">上方按钮只属于本地预览。下面的 README 区域由 GitHub 的 Markdown 接口渲染，style、class、内联 SVG 等会被 GitHub 过滤，所以看到的就是 GitHub 能保留的结构；卡面动画来自 SVG 文件本身。</p>
+<div class="compare" id="compare"></div>
+<div class="frame"><aside class="side"><img src="https://github.com/stmluyuer.png" alt=""><b>晓煜</b><span>stmluyuer</span></aside><article class="markdown-body">
+<!--README-->
+</article></div>
+<script>
+  const state = { theme: "light", width: "desktop" };
+  function apply() {
+    document.body.dataset.theme = state.theme;
+    document.body.dataset.width = state.width;
+    document.querySelectorAll(".bar button").forEach(b => b.setAttribute("aria-pressed", state[b.dataset.k] === b.dataset.v));
+  }
+  const files = [...document.querySelectorAll(".markdown-body img")].map(img => img.getAttribute("src"));
+  const row = (label, base) => `<div class="row"><span>${label}</span>` + files.map(f => `<img src="${base}${f}" alt="">`).join("") + "</div>";
+  document.getElementById("compare").innerHTML =
+    row("本地新版", "") + row("线上现版", "https://raw.githubusercontent.com/stmluyuer/stmluyuer/dev/");
+  document.querySelectorAll(".bar button").forEach(b => b.onclick = () => { state[b.dataset.k] = b.dataset.v; apply(); });
+  apply();
+</script>
+</body>
+</html>
